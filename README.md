@@ -23,6 +23,7 @@ It is system-agnostic: D&D, Fate, Pathfinder, Blades in the Dark, or your own ho
 
 - **Counters** with −/+ buttons, optional minimum and maximum, custom step (Shift+click = ×5).
 - **Checkbox tracks** for stress, spell slots, daily uses, inventory slots.
+- **Clocks**: segmented circles for projects, threats and countdowns, as in Blades in the Dark and many indie games.
 - **Bars** for hit points, XP or reputation, that change colour as they run low.
 - **Vertical or horizontal layout**, with optional D&D ability modifiers (14 → +2).
 - **Groups**: several titled groups in one block.
@@ -91,11 +92,34 @@ stress: { type: track, max: 3, value: 1 }
 | `max`   | maximum                                                  | none      |
 | `min`   | minimum (`null` = no minimum)                            | 0         |
 | `step`  | change per click (Shift+click = × 5)                     | 1         |
-| `type`  | `number`, `track` for checkboxes (requires `max`), `bar` (see [Bars](#bars-bar)) or `tags` (see [Conditions](#conditions-tags)) | `number`  |
+| `type`  | `number`, `track` for checkboxes (requires `max`), `clock` (see [Clocks](#clocks-clock)), `bar` (see [Bars](#bars-bar)) or `tags` (see [Conditions](#conditions-tags)) | `number`  |
 | `mod`   | show the D&D modifier, e.g. 14 → (+2)                    | `false`   |
 | `reset` | `{ on: <moment> \| [<moments>], to: max \| min \| <number> }`; moments are names you choose, see [Resets](#resets) | none |
 
 In a track, clicking a box fills the track up to that box; clicking the last filled box empties it.
+
+### Clocks (clock)
+
+A `clock` is a circle split into `max` segments, filled clockwise from 12 o'clock: progress clocks,
+threats, countdowns. The count is shown below.
+
+````markdown
+```ttrpgsk-counters
+layout: horizontal
+heist: { label: Heist plan, type: clock, max: 6, value: 2 }
+alert: { label: Guards alerted, type: clock, max: 4, value: 1, color: red }
+```
+````
+
+<p>
+  <img src="https://raw.githubusercontent.com/progressify/ttrpg-sheet-kit/main/assets/plugin-06-clocks.jpg" alt="Clocks for crew reputation, long-term projects and factions, partly filled in different colours" width="560">
+</p>
+
+- Click a segment to fill up to it; click the last filled one to empty it (like a track).
+- `max` (1 to 12 segments) is required: without it, or with more segments, the counter is shown as a plain number.
+- `color` works as for [bars](#bars-bar) (`colors` thresholds too). Resets and undo work as usual.
+
+The **Clocks** template (**Insert block…**) adds both examples.
 
 ### Bars (bar)
 

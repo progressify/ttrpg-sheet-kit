@@ -39,6 +39,7 @@ const {
   parseColor,
   barPercent,
   barColor,
+  clockSlicePath,
   columnsCallout,
   buildTemplates,
   STRINGS,
@@ -513,5 +514,41 @@ test('tags: the conditions templates describe every condition', () => {
     const [item] = parseBlock(body, lang)[0].items;
     assert.equal(item.options.length, 15);
     assert.deepEqual(Object.keys(item.descriptions).sort(), [...item.options].sort());
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Clocks
+// ---------------------------------------------------------------------------
+
+test('parseBlock: clocks need 1 to 12 segments', () => {
+  const [g] = parseBlock(
+    [
+      'a: { type: clock, max: 6, value: 2, color: red }',
+      'b: { type: clock, value: 2 }',
+      'c: { type: clock, max: 13, value: 2 }',
+      'd: { type: clock, value: 1/4 }',
+    ].join('\n'),
+    t
+  );
+  assert.deepEqual(g.items.map((i) => i.type), ['clock', 'number', 'number', 'clock']);
+  assert.equal(barColor(g.items[0]), 'var(--color-red)');
+  assert.equal(barColor(g.items[3]), null);
+});
+
+test('clockSlicePath: segments start at 12 and go clockwise', () => {
+  assert.equal(clockSlicePath(0, 4), 'M 50 50 L 50.000 4.000 A 46 46 0 0 1 96.000 50.000 Z');
+  assert.equal(clockSlicePath(3, 4), 'M 50 50 L 4.000 50.000 A 46 46 0 0 1 50.000 4.000 Z');
+});
+
+test('clocks: reset and the templates', () => {
+  const lines = ['```ttrpgsk-counters', 'c: { type: clock, max: 4, value: 3, reset: { on: scene, to: min } }', '```'];
+  const r = applyReset(lines, 'scene', t);
+  assert.match(r.lines[1], /value: 0/);
+  for (const lang of [STRINGS.en, STRINGS.it]) {
+    const tpl = buildTemplates(lang).find((x) => x.id === 'insert-clock');
+    const [g] = parseBlock(tpl.text.split('\n').slice(1, -1).join('\n'), lang);
+    assert.deepEqual(g.items.map((i) => [i.type, i.max]), [['clock', 6], ['clock', 4]]);
+    assert.ok(g.items.every((i) => !i.barError));
   }
 });

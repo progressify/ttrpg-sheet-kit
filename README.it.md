@@ -23,6 +23,7 @@ Funziona con qualsiasi sistema: D&D, Fate, Pathfinder, Blades in the Dark o il t
 
 - **Contatori** con bottoni −/+, minimo e massimo facoltativi, passo personalizzato (Shift+clic = ×5).
 - **Tracce di caselle** per stress, slot incantesimo, usi giornalieri, slot dello zaino.
+- **Orologi**: cerchi a spicchi per progetti, minacce e conti alla rovescia, come in Blades in the Dark e in molti giochi indie.
 - **Barre** per punti ferita, esperienza o reputazione, che cambiano colore quando calano.
 - **Layout verticale o orizzontale**, con modificatore D&D facoltativo (14 → +2).
 - **Gruppi**: più gruppi con titolo nello stesso blocco.
@@ -90,11 +91,34 @@ stress: { type: track, max: 3, value: 1 }
 | `max`   | massimo                                                    | nessuno   |
 | `min`   | minimo (`null` = nessun minimo)                            | 0         |
 | `step`  | di quanto cambia a ogni clic (Shift+clic = × 5)            | 1         |
-| `type`  | `number`, `track` per le caselle (serve `max`), `bar` (vedi [Barre](#barre-bar)) oppure `tags` (vedi [Condizioni](#condizioni-tags)) | `number`  |
+| `type`  | `number`, `track` per le caselle (serve `max`), `clock` (vedi [Orologi](#orologi-clock)), `bar` (vedi [Barre](#barre-bar)) oppure `tags` (vedi [Condizioni](#condizioni-tags)) | `number`  |
 | `mod`   | mostra il modificatore D&D, es. 14 → (+2)                  | `false`   |
 | `reset` | `{ on: <momento> \| [<momenti>], to: max \| min \| <numero> }`; i momenti sono nomi scelti da te, vedi [Reset](#reset) | nessuno |
 
 In una traccia, cliccare una casella riempie la traccia fino a quella; cliccare l'ultima piena la svuota.
+
+### Orologi (clock)
+
+Un `clock` è un cerchio diviso in `max` spicchi, che si riempiono in senso orario da ore 12: orologi di
+progresso, minacce, conti alla rovescia. Sotto compare il conteggio.
+
+````markdown
+```ttrpgsk-counters
+layout: horizontal
+colpo: { label: Piano del colpo, type: clock, max: 6, value: 2 }
+allarme: { label: Guardie in allerta, type: clock, max: 4, value: 1, color: red }
+```
+````
+
+<p>
+  <img src="https://raw.githubusercontent.com/progressify/ttrpg-sheet-kit/main/assets/plugin-06-clocks.jpg" alt="Orologi per reputazione della banda, progetti a lungo termine e fazioni, riempiti in parte con colori diversi" width="560">
+</p>
+
+- Clicca uno spicchio per riempire fino a lì; clicca l'ultimo pieno per svuotarlo (come una traccia).
+- `max` (da 1 a 12 spicchi) è obbligatorio: senza, o con più spicchi, il contatore viene mostrato come un numero normale.
+- `color` funziona come per le [barre](#barre-bar) (anche le soglie `colors`). Reset e annulla funzionano come sempre.
+
+Il modello **Orologi** (**Inserisci blocco…**) aggiunge entrambi gli esempi.
 
 ### Barre (bar)
 

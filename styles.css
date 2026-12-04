@@ -146,6 +146,51 @@
   border-radius: 999px;
 }
 
+/* Clocks: a circle split into segments, filled clockwise from 12 o'clock.
+   The colour comes from --tsk-clock-color, set by the plugin from color/colors. */
+.tsk-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15em;
+}
+
+.tsk-clock-face {
+  --tsk-clock-color: var(--interactive-accent);
+  width: 4.5em;
+  height: 4.5em;
+  overflow: visible;
+}
+
+.tsk-clock-slice {
+  fill: transparent;
+  stroke: var(--interactive-accent);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  cursor: pointer;
+}
+
+.tsk-clock-slice:hover {
+  fill: var(--background-modifier-hover);
+}
+
+.tsk-clock-slice.is-filled {
+  fill: var(--tsk-clock-color);
+  /* Keeps the segment lines visible when neighbours are filled too */
+  stroke: var(--background-primary);
+}
+
+.tsk-clock-count {
+  color: var(--text-muted);
+  font-size: 0.85em;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-phone .tsk-clock-face {
+  width: 6em;
+  height: 6em;
+}
+
 /* Bars (HP, XP): the fill shows value between min and max, the text is on top.
    The colour comes from --tsk-bar-color, set by the plugin from color/colors. */
 .tsk-bar {

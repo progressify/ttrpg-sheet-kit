@@ -91,6 +91,15 @@ const STRINGS = {
           'slot_1: { label: 1st level slots, type: track, max: 4, value: 0, reset: { on: long, to: min } }',
         ],
       },
+      clock: {
+        name: 'Clocks',
+        desc: 'Segmented circles for projects, threats and countdowns',
+        lines: [
+          'layout: horizontal',
+          'heist: { label: Heist plan, type: clock, max: 6, value: 2 }   # max = segments',
+          'alert: { label: Guards alerted, type: clock, max: 4, value: 1, color: red }',
+        ],
+      },
       bar: {
         name: 'Bars (HP, XP)',
         desc: 'Coloured bars that change colour as they run low',
@@ -249,6 +258,15 @@ const STRINGS = {
           'slot_1: { label: Slot 1° livello, type: track, max: 4, value: 0, reset: { on: long, to: min } }',
         ],
       },
+      clock: {
+        name: 'Orologi',
+        desc: 'Cerchi a spicchi per progetti, minacce e conti alla rovescia',
+        lines: [
+          'layout: horizontal',
+          'colpo: { label: Piano del colpo, type: clock, max: 6, value: 2 }   # max = spicchi',
+          'allarme: { label: Guardie in allerta, type: clock, max: 4, value: 1, color: red }',
+        ],
+      },
       bar: {
         name: 'Barre (PF, PE)',
         desc: 'Barre colorate che cambiano colore quando calano',
@@ -342,7 +360,7 @@ function getStrings() {
 }
 
 // Command ids stay the same in every language, so hotkeys survive a language change.
-const TEMPLATE_IDS = ['vertical', 'horizontal', 'abilities', 'track', 'bar', 'conditions', 'detailed', 'groups', 'columns'];
+const TEMPLATE_IDS = ['vertical', 'horizontal', 'abilities', 'track', 'clock', 'bar', 'conditions', 'detailed', 'groups', 'columns'];
 
 function buildTemplates(t) {
   return TEMPLATE_IDS.map((id) => {
@@ -396,10 +414,10 @@ function normalizeItem(key, raw, groupMod) {
     item.max = raw.max !== undefined ? Number(raw.max) : parsed.max;
     if (raw.min !== undefined) item.min = raw.min === null ? null : Number(raw.min);
     if (raw.step !== undefined) item.step = Number(raw.step) || 1;
-    if (raw.type === 'track' || raw.type === 'bar') item.type = raw.type;
+    if (raw.type === 'track' || raw.type === 'bar' || raw.type === 'clock') item.type = raw.type;
     if (raw.mod !== undefined) item.mod = !!raw.mod;
     if (raw.reset !== undefined) parseReset(item, raw.reset);
-    if (item.type === 'bar') parseBarColors(item, raw);
+    if (item.type === 'bar' || item.type === 'clock') parseBarColors(item, raw);
   } else {
     const parsed = parseValue(raw);
     if (!parsed) return null;
@@ -408,9 +426,23 @@ function normalizeItem(key, raw, groupMod) {
   }
 
   if (item.type === 'track' && !(item.max > 0)) item.type = 'number';
+  // A clock needs 1 to CLOCK_MAX segments (thinner ones can't be clicked).
+  if (item.type === 'clock' && !(item.max >= 1 && item.max <= CLOCK_MAX && Number.isInteger(item.max))) item.type = 'number';
   // A bar needs a max above its min to know how full it is.
   if (item.type === 'bar' && !(item.max !== null && item.max > (item.min ?? 0))) item.type = 'number';
   return item;
+}
+
+const CLOCK_MAX = 12;
+
+// SVG path of segment i of n in a 100×100 clock, clockwise from 12 o'clock.
+function clockSlicePath(i, n) {
+  const r = 46;
+  const point = (k) => {
+    const a = (2 * Math.PI * k) / n - Math.PI / 2;
+    return `${(50 + r * Math.cos(a)).toFixed(3)} ${(50 + r * Math.sin(a)).toFixed(3)}`;
+  };
+  return `M 50 50 L ${point(i)} A ${r} ${r} 0 0 1 ${point(i + 1)} Z`;
 }
 
 // Colour names follow Obsidian's palette, so they suit light and dark themes.
@@ -1243,6 +1275,23 @@ class TtrpgSheetKitPlugin extends Plugin {
         });
         bindClick(box, () => change((cur) => (cur === i + 1 ? i : i + 1)));
       }
+    } else if (item.type === 'clock') {
+      // Segments clockwise from 12; click one like a track box. The count sits below.
+      const wrap = row.createDiv({ cls: 'tsk-clock' });
+      const svg = wrap.createSvg('svg', { cls: 'tsk-clock-face', attr: { viewBox: '0 0 100 100', role: 'group', 'aria-label': `${item.label} ${item.value}/${item.max}` } });
+      const color = barColor(item);
+      if (color) svg.style.setProperty('--tsk-clock-color', color);
+      for (let i = 0; i < item.max; i++) {
+        const attr = { 'aria-label': `${item.label} ${i + 1}`, role: 'button' };
+        const slice =
+          item.max === 1
+            ? svg.createSvg('circle', { attr: { ...attr, cx: 50, cy: 50, r: 46 } })
+            : svg.createSvg('path', { attr: { ...attr, d: clockSlicePath(i, item.max) } });
+        slice.addClass('tsk-clock-slice');
+        if (i < item.value) slice.addClass('is-filled');
+        bindClick(slice, () => change((cur) => (cur === i + 1 ? i : i + 1)));
+      }
+      wrap.createDiv({ cls: 'tsk-clock-count', text: `${item.value}/${item.max}` });
     } else if (item.type === 'bar') {
       // −/+ next to the label, the bar below with the value written on it.
       const controls = row.createDiv({ cls: 'tsk-controls' });
@@ -1482,6 +1531,7 @@ module.exports._internals = {
   parseColor,
   barPercent,
   barColor,
+  clockSlicePath,
   columnsCallout,
   buildTemplates,
   STRINGS,
